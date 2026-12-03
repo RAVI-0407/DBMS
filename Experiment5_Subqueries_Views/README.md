@@ -1,216 +1,352 @@
-# Experiment 6: Joins
+# Experiment 5: Subqueries and Views
 
 ## AIM
-To study and implement different types of joins.
+To study and implement subqueries and views.
 
 ## THEORY
 
-SQL Joins are used to combine records from two or more tables based on a related column.
+### Subqueries
+A subquery is a query inside another SQL query and is embedded in:
+- WHERE clause
+- HAVING clause
+- FROM clause
 
-### 1. INNER JOIN
-Returns records with matching values in both tables.
+**Types:**
+- **Single-row subquery**:
+  Sub queries can also return more than one value. Such results should be made use along with the operators in and any.
+- **Multiple-row subquery**:
+  Here more than one subquery is used. These multiple sub queries are combined by means of ‘and’ & ‘or’ keywords.
+- **Correlated subquery**:
+  A subquery is evaluated once for the entire parent statement whereas a correlated Sub query is evaluated once per row processed by the parent statement.
 
-**Syntax:**
+**Example:**
 ```sql
-SELECT columns
-FROM table1
-INNER JOIN table2
-ON table1.column = table2.column;
+SELECT * FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);
 ```
-
-### 2. LEFT JOIN
-Returns all records from the left table, and matched records from the right.
-
-**Syntax:**
-
+### Views
+A view is a virtual table based on the result of an SQL SELECT query.
+**Create View:**
 ```sql
-SELECT columns
-FROM table1
-LEFT JOIN table2
-ON table1.column = table2.column;
+CREATE VIEW view_name AS
+SELECT column1, column2 FROM table_name WHERE condition;
 ```
-### 3. RIGHT JOIN
-Returns all records from the right table, and matched records from the left.
-
-**Syntax:**
-
+**Drop View:**
 ```sql
-SELECT columns
-FROM table1
-RIGHT JOIN table2
-ON table1.column = table2.column;
-```
-### 4. FULL OUTER JOIN
-Returns all records when there is a match in either left or right table.
-
-**Syntax:**
-
-```sql
-SELECT columns
-FROM table1
-FULL OUTER JOIN table2
-ON table1.column = table2.column;
+DROP VIEW view_name;
 ```
 
 **Question 1**
 --
-Write the SQL query that achieves the selection of the "name" column from the "salesman" table (aliased as "s"), the "cust_name," "city," "grade," and "salesman_id" columns from the "customer" table (aliased as "c"), with a left join on the "salesman_id" column and a condition filtering for salesman_id values that have more than one associated customer.
+Write a SQL query that retrieve all the columns from the table "Grades", where the grade is equal to the maximum grade achieved in each subject. Sample table: GRADES (attributes: student_id, student_name, subject, grade)
 
 ```sql
-SELECT s.name,c.cust_name,c.city,c.grade,c.salesman_id FROM Salesman s
-LEFT JOIN Customer c ON s.salesman_id=c.salesman_id WHERE
-s.salesman_id IN (SELECT salesman_id FROM Customer GROUP BY salesman_id HAVING COUNT(*)>1);
+SELECT *
+FROM GRADES g
+WHERE grade = (
+    SELECT MAX(grade)
+    FROM GRADES
+    WHERE subject = g.subject
+);
+
 ```
 
 **Output:**
 
-![image](https://github.com/user-attachments/assets/ca1eea9e-d3b9-4ccb-9575-9ce0d20f7761)
+<img width="1136" height="335" alt="5(1)" src="https://github.com/user-attachments/assets/1043ea79-b20c-4a81-a8ec-182d8f97f140" />
 
 
 **Question 2**
 ---
-SQL statement to generate a report with customer name, city, order number, order date, order amount, salesperson name, and commission to determine if any of the existing customers have not placed orders or if they have placed orders through their salesman or by themselves.
+Write a SQL query to Identify customers whose city is different from the city of the customer with the highest ID
 
-Sample table: customer,orders,salesman
+SAMPLE TABLE: customer
+```
+name             type
+---------------  ---------------
+id               INTEGER
+name             TEXT
+city             TEXT
+email            TEXT
+phone            INTEGER
+```
 
 ```sql
-SELECT c.cust_name,c.city,o.ord_no,o.ord_date,o.purch_amt AS 'Order Amount',s.name,s.commission FROM customer c
-LEFT JOIN orders o ON c.customer_id=o.customer_id LEFT JOIN salesman s ON o.salesman_id=s.salesman_id;
+SELECT *
+FROM customer
+WHERE city <> (
+    SELECT city
+    FROM customer
+    WHERE id = (SELECT MAX(id) FROM customer)
+);
+
 ```
 
 **Output:**
 
-![image](https://github.com/user-attachments/assets/ee43cace-2277-4c43-b65b-d8e706b1573b)
+<img width="1118" height="367" alt="5(2)" src="https://github.com/user-attachments/assets/3b6ded95-9dea-48a5-953a-6f6cc0898971" />
 
 
 **Question 3**
 ---
-From the following tables write a SQL query to display the customer name, customer city, grade, salesman, salesman city. The results should be sorted by ascending customer_id.  
+Write a SQL query to retrieve all columns from the CUSTOMERS table for customers whose salary is LESS than $2500.
 
-Sample table: customer,salesman
+Sample table: CUSTOMERS
+```
+ID          NAME          AGE            ADDRESS           SALARY
+----------  ----------  ----------     ----------         ----------
+
+1          Ramesh       32              Ahmedabad           2000
+2          Khilan       25              Delhi               1500
+3          Kaushik      23              Kota                2000
+4          Chaitali     25              Mumbai              6500
+5          Hardik       27              Bhopal              8500
+6          Komal        22              Hyderabad           4500
+7          Muffy        24              Indore              10000
+```
 
 ```sql
-SELECT c.cust_name,c.city,c.grade,s.name AS 'Salesman',s.city FROM customer c
-JOIN salesman s ON c.salesman_id=s.salesman_id ORDER BY customer_id;
+SELECT *
+FROM CUSTOMERS
+WHERE SALARY < 2500;
+
 ```
 
 **Output:**
 
-![image](https://github.com/user-attachments/assets/99d9cf65-75f4-4fdf-a05a-f046133aeea4)
+<img width="1000" height="352" alt="5(3)" src="https://github.com/user-attachments/assets/9fe848fd-f4f6-40a9-a27a-c23b2031ad9f" />
 
 
 **Question 4**
 ---
-Write the SQL query that achieves the selection of the date of birth from the "patients" table (aliased as "p") and all columns from the "appointments" table (aliased as "a"), with an inner join on the "patient_id" column and a condition filtering for patients with the first name 'Alice'.
+From the following tables write a SQL query to count the number of customers with grades above the average in New York City. Return grade and count.
 
-PATIENTS TABLE:ATTRIBUTES - patient_id, first_name, last_name, date_of_birth, admission_date, discharge_date, doctor_id
-APPOINTMENTS TABLE:ATTRIBUTES - appointment_id, patient_id, doctor_id, appointment_date
-
+customer table
+```
+name         type
+-----------  ----------
+customer_id  int
+cust_name    text
+city         text
+grade        int
+salesman_id  int
+```
 ```sql
-SELECT p.date_of_birth,a.appointment_id,a.patient_id,a.doctor_id,a.appointment_date FROM PATIENTS p
-INNER JOIN APPOINTMENTS a ON p.patient_id=a.patient_id WHERE p.first_name='Alice';
+SELECT grade, COUNT(*)
+FROM customer
+WHERE  grade > (SELECT AVG(grade) FROM customer WHERE city = 'New York')
+GROUP BY grade;
+
 ```
 
 **Output:**
 
-![image](https://github.com/user-attachments/assets/7f1062e8-ec91-4c47-b958-b05b498f5106)
+<img width="493" height="257" alt="5(4)" src="https://github.com/user-attachments/assets/08775749-c0e1-468b-9032-68116d298966" />
 
 
 **Question 5**
 ---
-Write the SQL query that achieves the selection of the first name from the "patients" table (aliased as "patient_name"), with an inner join on the "patient_id" column and a condition filtering for test results with the test name 'Blood Pressure'.
+Write a SQL query to retrieve all columns from the CUSTOMERS table for customers whose Address as Delhi
 
-PATIENTS TABLE:ATTRIBUTES - patient_id, first_name, last_name, date_of_birth, admission_date, discharge_date, doctor_id
-TEST_RESULT TABLES:ATTRIBUTES - result_id, patient_id, test_name, result, test_date
+Sample table: CUSTOMERS
+```
 
+ID          NAME        AGE         ADDRESS     SALARY
+----------  ----------  ----------  ----------  ----------
+
+1          Ramesh     32              Ahmedabad     2000
+2          Khilan        25              Delhi                 1500
+3          Kaushik      23              Kota                  2000
+4          Chaitali       25             Mumbai            6500
+5          Hardik        27              Bhopal              8500
+6          Komal         22              Hyderabad       4500
+
+7           Muffy          24              Indore            10000
+```
 ```sql
-SELECT p.first_name AS 'patient_name' FROM PATIENTS p
-INNER JOIN TEST_RESULTS t ON p.patient_id=t.patient_id WHERE t.test_name='Blood Pressure';
+SELECT *
+FROM CUSTOMERS
+WHERE ADDRESS = 'Delhi';
+
 ```
 
 **Output:**
 
-![image](https://github.com/user-attachments/assets/8649e9fc-af29-4a42-8cbd-9d575f126404)
 
 
 **Question 6**
 ---
-Write a SQL statement to join the tables salesman, customer and orders so that the same column of each table appears once and only the relational rows are returned. 
+From the following tables write a SQL query to find the order values greater than the average order value of 10th October 2012. Return ord_no, purch_amt, ord_date, customer_id, salesman_id.
 
-Sample table: orders,customer,salesman
+Note: date should be yyyy-mm-dd format
 
+ORDERS TABLE<img width="1005" height="250" alt="5(5)" src="https://github.com/user-attachments/assets/f2615b6a-c267-4eb7-953c-a075d3edabe7" />
+
+```
+name            type
+----------     ----------
+ord_no          int
+purch_amt    real
+ord_date       text
+customer_id  int
+salesman_id  int
+```
 ```sql
-SELECT o.ord_no,o.purch_amt,o.ord_date,c.cust_name,c.city AS 'customer_city',c.grade,s.name AS 'salesman_name',s.city AS 'salesman_city',s.commission
-FROM orders o JOIN customer c ON o.customer_id=c.customer_id JOIN salesman s ON c.salesman_id=s.salesman_id;
+SELECT ord_no, purch_amt, ord_date, customer_id, salesman_id
+FROM ORDERS
+WHERE purch_amt > (
+    SELECT AVG(purch_amt)
+    FROM ORDERS
+    WHERE ord_date = '2012-10-10'
+);
+
 ```
 
 **Output:**
 
-![image](https://github.com/user-attachments/assets/dd9b7630-3950-416c-b4a6-58de1cffdf72)
+<img width="1015" height="348" alt="5(6)" src="https://github.com/user-attachments/assets/27786e0c-a59f-4fbe-abcd-fb83e1a5bbd0" />
 
 
 **Question 7**
 ---
-Write the SQL query that achieves the selection of all columns from the "patients" table (aliased as "p"), with an inner join on the "patient_id" column and a condition filtering for test results with a test date between '2024-03-01' and '2024-03-31'.
+From the following tables write a SQL query to find all orders generated by New York-based salespeople. Return ord_no, purch_amt, ord_date, customer_id, salesman_id.
 
-PATIENTS TABLE:ATTRIBUTES - patient_id, first_name, last_name, date_of_birth, admission_date, discharge_date, doctor_id
-TEST_RESULT TABLES:ATTRIBUTES - result_id, patient_id, test_name, result, test_date
+salesman table
+```
+name             type
+---------------  ---------------
+salesman_id      numeric(5)
+name                 varchar(30)
+city                    varchar(15)
+commission       decimal(5,2)
+```
+orders table
+```
+name             type
+---------------  --------
+order_no         int
+purch_amt        real
+order_date       text
+customer_id      int
+salesman_id      int
+
+```
 
 ```sql
-SELECT p.patient_id,p.first_name,p.last_name,p.date_of_birth,p.admission_date,p.discharge_date,p.doctor_id FROM PATIENTS p
-INNER JOIN TEST_RESULTS t ON p.patient_id=t.patient_id WHERE t.test_date BETWEEN '2024-03-01' AND '2024-03-31';
+SELECT o.ord_no, o.purch_amt, o.ord_date, o.customer_id, o.salesman_id
+FROM orders o
+JOIN salesman s ON o.salesman_id = s.salesman_id
+WHERE s.city = 'New York';
+
 ```
 
 **Output:**
-
-![image](https://github.com/user-attachments/assets/6603d36a-30d6-45d1-a70a-b49b0cc095c8)
+<img width="998" height="353" alt="5(7)" src="https://github.com/user-attachments/assets/5249bc21-70a9-41f1-8790-f494372ed12a" />
 
 
 **Question 8**
 ---
-Write the SQL query that achieves the selection of the "name" column from the "salesman" table (aliased as "s"), with a left join on the "salesman_id" column and a condition filtering for customers in the city 'London'.
+From the following tables, write a SQL query to find those salespeople who earned the maximum commission. Return ord_no, purch_amt, ord_date, and salesman_id.
+
+salesman table
+```
+name             type
+---------------  ---------------
+salesman_id      numeric(5)
+name                 varchar(30)
+city                    varchar(15)
+commission       decimal(5,2)
+```
+orders table
+```
+name             type
+---------------  --------
+order_no         int
+purch_amt        real
+order_date       text
+customer_id      int
+salesman_id      int
+```
 
 ```sql
-SELECT s.name FROM salesman s LEFT JOIN customer c ON s.salesman_id=c.salesman_id WHERE c.city='London';
+SELECT o.ord_no, o.purch_amt, o.ord_date, o.salesman_id
+FROM orders o
+JOIN salesman s ON o.salesman_id = s.salesman_id
+WHERE s.commission = (
+    SELECT MAX(commission)
+    FROM salesman
+);
+
 ```
 
 **Output:**
 
-![image](https://github.com/user-attachments/assets/70d2cbe4-2ad8-4faa-b82c-0dd297f10d79)
+<img width="826" height="357" alt="5(8)" src="https://github.com/user-attachments/assets/aa772c1d-d1f5-4260-bb43-737b2b016885" />
 
 
 **Question 9**
 ---
-From the following tables write a SQL query to find those orders where the order amount exists between 500 and 2000. Return ord_no, purch_amt, cust_name, city.
+From the following tables, write a SQL query to find all the orders generated in New York city. Return ord_no, purch_amt, ord_date, customer_id and salesman_id.
 
-Sample table: customer,orders
+SALESMAN TABLE
+```
+name               type
+-----------        ----------
+salesman_id  numeric(5)
+name             varchar(30)
+city                 varchar(15)
+commission   decimal(5,2)
+
+```
+
+
+ORDERS TABLE
+```
+
+name            type
+----------      ----------
+ord_no          int
+purch_amt    real
+ord_date       text
+customer_id  int
+salesman_id  int
+```
 
 ```sql
-SELECT o.ord_no,o.purch_amt,c.cust_name,c.city FROM orders o
-JOIN  customer c ON o.customer_id=c.customer_id WHERE o.purch_amt BETWEEN 500 AND 2000;
+SELECT o.ord_no, o.purch_amt, o.ord_date, o.customer_id, o.salesman_id
+FROM orders o
+JOIN salesman s ON o.salesman_id = s.salesman_id
+WHERE s.city = 'New York';
+
 ```
 
 **Output:**
 
-![image](https://github.com/user-attachments/assets/75e1de62-a7d9-423c-a5c1-fd32b58745cf)
+<img width="981" height="371" alt="5(9)" src="https://github.com/user-attachments/assets/dcc66d10-cd3e-429f-a965-f69ec43a5fd7" />
 
 
 **Question 10**
 ---
-Write a SQL statement to make a report with customer name, city, order number, order date, and order amount in ascending order according to the order date to determine whether any of the existing customers have placed an order or not.
+Write a SQL query that retrieves the all the columns from the Table Grades, where the grade is equal to the minimum grade achieved in each subject.
 
-Sample table: orders,customer
+Sample table: GRADES (attributes: student_id, student_name, subject, grade)
 
 ```sql
-SELECT c.cust_name,c.city,o.ord_no,o.ord_date,o.purch_amt AS 'Order Amount' FROM customer c
-LEFT OUTER JOIN orders o ON c.customer_id=o.customer_id ORDER BY o.ord_date;
+SELECT student_id, student_name, subject, grade
+FROM Grades g
+WHERE grade = (
+    SELECT MIN(grade)
+    FROM Grades
+    WHERE subject = g.subject
+);
+
 ```
 
 **Output:**
 
-![image](https://github.com/user-attachments/assets/9e799f6f-ebf5-43d3-a290-96453c6d7a2a)
+<img width="1087" height="330" alt="5(10)" src="https://github.com/user-attachments/assets/c4caf0b9-ce35-40a0-a9d3-c30f0dabae3d" />
 
 
 
 ## RESULT
-Thus, the SQL queries to implement different types of joins have been executed successfully.
+Thus, the SQL queries to implement subqueries and views have been executed successfully.
